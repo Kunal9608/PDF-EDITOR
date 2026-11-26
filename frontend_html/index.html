@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#030407" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231558C9'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='%23D4FF24' stroke-width='2.2'/%3E%3Ccircle cx='17.5' cy='6.5' r='2' fill='%23D4FF24'/%3E%3C/svg%3E" />
+    <title>ORBIT PDF — Cobalt &amp; Lime Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <div id="app" class="app-shell">
+      <!-- UNIFIED COMMAND TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button id="btn-toggle-left" class="icon-btn mobile-only hidden" title="Tools &amp; Pages" aria-label="Toggle Pages and Layers">
+              <i data-lucide="panel-left"></i>
+            </button>
+
+            <button id="btn-home" class="brand-btn" title="Return to Command Vault">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="1.8" />
+                  <circle cx="12" cy="12" r="4.5" stroke="#D4FF24" stroke-width="2" />
+                  <circle cx="17.5" cy="6.5" r="1.8" fill="#D4FF24" />
+                </svg>
+              </span>
+              <span class="brand-wordmark">
+                <span class="brand-name">ORBIT</span>
+                <span class="brand-tag">OS // PDF</span>
+              </span>
+            </button>
+
+            <div id="doc-title-wrap" class="doc-title-wrap hidden">
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <button id="doc-title" type="button" class="doc-title" title="Click to rename document">Document.pdf</button>
+              <button id="save-badge" type="button" class="save-badge saved" title="Local vault status — click to bake edits into PDF">
+                <span class="dot" aria-hidden="true"></span>
+                <span id="save-badge-text">LOCAL SYNC</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="topbar-actions" class="topbar-right hidden">
+            <div class="segmented-group" role="group" aria-label="History">
+              <button id="btn-undo" class="icon-btn-sm" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+                <i data-lucide="undo-2"></i>
+              </button>
+              <button id="btn-redo" class="icon-btn-sm" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+                <i data-lucide="redo-2"></i>
+              </button>
+            </div>
+
+            <div class="segmented-group desktop-xl-only" id="view-mode-group" role="group" aria-label="Canvas Mode">
+              <button class="seg-btn active" data-view="editable">Editable</button>
+              <button class="seg-btn" data-view="original">Original</button>
+            </div>
+
+            <button id="btn-ai" class="btn-ai" title="ORBIT AI Assistant">
+              <i data-lucide="sparkles"></i>
+              <span class="hide-sm">ORBIT AI</span>
+            </button>
+            <button id="btn-export" class="btn-lime">
+              <i data-lucide="download"></i>
+              <span class="hide-sm">Export</span>
+            </button>
+            <button id="btn-toggle-right" class="icon-btn mobile-only" title="Inspector" aria-label="Toggle Inspector">
+              <i data-lucide="sliders-horizontal"></i>
+            </button>
+          </div>
+
+          <div id="dashboard-actions" class="topbar-right">
+            <span class="privacy-chip hide-sm">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>ZERO-DB LOCAL ENGINE</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- HIDDEN FILE INPUTS -->
+      <input type="file" id="input-pdf-upload" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,image/*,application/pdf" multiple class="hidden" />
+      <input type="file" id="input-image-upload" accept="image/png,image/jpeg,image/webp" class="hidden" />
+      <input type="file" id="input-merge-pdf" accept=".pdf" class="hidden" />
+
+      <!-- VIEW 1: COMMAND DECK DASHBOARD -->
+      <main id="dashboard-view" class="dashboard-view">
+        <div class="dashboard-container">
+          <!-- BENTO HERO -->
+          <section class="studio-hero" id="dropzone" tabindex="0" role="button" aria-label="Upload PDF file">
+            <div class="hero-copy">
+              <div class="hero-eyebrow">
+                <span class="dot"></span>
+                <span>01 // BROWSER-NATIVE PDF WORKBENCH</span>
+              </div>
+              <h1>
+                Precision PDFs.<br />
+                <span class="hero-gradient">Zero Server Footprint.</span>
+              </h1>
+              <p>
+                Edit vector typography, blend phone-captured scans with grain &amp; ink matching, stamp signatures, and run Neural OCR — all persisted privately inside your browser.
+              </p>
+              <div class="hero-cta-row">
+                <button id="btn-choose-pdf" type="button" class="btn-lime lg">
+                  <i data-lucide="folder-open"></i>
+                  <span>Open PDF / Image</span>
+                </button>
+                <button id="btn-load-sample" type="button" class="btn-cobalt-outline lg">
+                  <i data-lucide="sparkles"></i>
+                  <span>Load Sample PDF</span>
+                </button>
+              </div>
+              <div class="engine-badges">
+                <span class="badge-pill lime"><span class="dot"></span>IndexedDB Vault</span>
+                <span class="badge-pill cobalt"><span class="dot"></span>Neural OCR v2</span>
+                <span class="badge-pill neutral"><span class="dot"></span>Stateless Engine</span>
+              </div>
+            </div>
+
+            <div class="hero-drop-well">
+              <span class="reticle tl" aria-hidden="true"></span>
+              <span class="reticle tr" aria-hidden="true"></span>
+              <span class="reticle bl" aria-hidden="true"></span>
+              <span class="reticle br" aria-hidden="true"></span>
+
+              <div class="hero-icon">
+                <i data-lucide="upload-cloud"></i>
+              </div>
+              <div class="drop-well-title">DROP PDF OR IMAGE</div>
+              <div class="drop-well-sub">PDFs, JPG, JPEG, PNG, WEBP &amp; phone scans (auto-converts images to PDF)</div>
+              <div class="drop-well-kbd">CLICK OR DRAG &bull; 100% LOCAL</div>
+            </div>
+          </section>
+
+          <!-- ARCHITECTURAL TELEMETRY STRIP -->
+          <section class="feature-strip" aria-label="Core Capabilities">
+            <div class="feature-cell">
+              <div class="feat-num">01</div>
+              <div class="feat-content">
+                <h3>Transform &amp; Typography</h3>
+                <p>Select any text span to move, corner-scale, rotate freely, or edit inline with automatic font &amp; weight matching.</p>
+              </div>
+            </div>
+            <div class="feature-cell">
+              <div class="feat-num">02</div>
+              <div class="feat-content">
+                <h3>Scan Blend &amp; Neural OCR</h3>
+                <p>Strip photo shadows, match paper grain &amp; ink blur seamlessly, and unlock text layers across scanned pages.</p>
+              </div>
+            </div>
+            <div class="feature-cell">
+              <div class="feat-num">03</div>
+              <div class="feat-content">
+                <h3>Vector &amp; Layer Control</h3>
+                <p>Place or remove signatures, rubber stamps, QR codes, shapes, highlights, ink strokes, watermarks &amp; redactions.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- PRIVATE LOCAL VAULT -->
+          <section class="recent-section">
+            <div class="recent-header">
+              <div class="recent-title-group">
+                <div class="recent-title">
+                  <i data-lucide="hard-drive"></i>
+                  <span>PRIVATE LOCAL VAULT</span>
+                </div>
+                <span id="recent-count" class="vault-counter tabular-nums">0 FILES</span>
+                <span id="vault-stats-pages" class="vault-counter subtle tabular-nums">0 PAGES</span>
+              </div>
+
+              <div class="vault-controls">
+                <div class="vault-search-wrap">
+                  <i data-lucide="search"></i>
+                  <input id="vault-search" type="text" placeholder="Filter vault..." aria-label="Filter vault documents" />
+                </div>
+                <div class="segmented-group" id="vault-filter-group" role="group" aria-label="Vault Filter">
+                  <button class="seg-btn active" data-vfilter="all">All</button>
+                  <button class="seg-btn" data-vfilter="native">Native</button>
+                  <button class="seg-btn" data-vfilter="scanned">Scanned</button>
+                </div>
+                <button id="btn-clear-vault" class="btn-danger-soft sm hidden">
+                  <i data-lucide="trash-2"></i>
+                  <span>Clear</span>
+                </button>
+              </div>
+            </div>
+            <div id="recent-grid" class="recent-grid"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- VIEW 2: SPATIAL EDITOR STUDIO -->
+      <div id="editor-view" class="editor-view hidden">
+        <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+        <!-- FAR-LEFT VERTICAL TOOL RAIL -->
+        <nav id="tool-ribbon" class="tool-rail hidden" aria-label="Canvas Tools">
+          <div class="rail-group">
+            <button class="rail-btn active" data-tool="select" data-tip="Select &amp; Move (V)" aria-label="Select">
+              <i data-lucide="mouse-pointer-2"></i>
+            </button>
+            <button class="rail-btn" data-tool="edit_text" data-tip="Edit Text Inline (T)" aria-label="Edit Text">
+              <i data-lucide="pencil"></i>
+            </button>
+            <button class="rail-btn" data-tool="add_text" data-tip="Insert Text Box (A)" aria-label="Add Text">
+              <i data-lucide="type"></i>
+            </button>
+          </div>
+
+          <span class="rail-sep" aria-hidden="true"></span>
+
+          <div class="rail-group">
+            <button class="rail-btn" data-tool="draw" data-tip="Freehand Ink (D)" aria-label="Draw">
+              <i data-lucide="pen-tool"></i>
+            </button>
+            <button class="rail-btn" data-tool="highlight" data-tip="Highlight Text (H)" aria-label="Highlight">
+              <i data-lucide="highlighter"></i>
+            </button>
+            <button class="rail-btn" data-tool="underline" data-tip="Underline Text (U)" aria-label="Underline">
+              <i data-lucide="underline"></i>
+            </button>
+            <button class="rail-btn" data-tool="note" data-tip="Sticky Note (N)" aria-label="Sticky Note">
+              <i data-lucide="message-square-plus"></i>
+            </button>
+          </div>
+
+          <span class="rail-sep" aria-hidden="true"></span>
+
+          <div class="rail-group">
+            <button class="rail-btn" data-tool="shape" data-shape="rect" data-tip="Rectangle Box" aria-label="Box Shape">
+              <i data-lucide="square"></i>
+            </button>
+            <button class="rail-btn" data-tool="shape" data-shape="circle" data-tip="Circle / Ellipse" aria-label="Circle Shape">
+              <i data-lucide="circle"></i>
+            </button>
+            <button class="rail-btn" data-tool="shape" data-shape="line" data-tip="Vector Line" aria-label="Line Shape">
+              <i data-lucide="minus"></i>
+            </button>
+          </div>
+
+          <span class="rail-sep" aria-hidden="true"></span>
+
+          <div class="rail-group">
+            <button class="rail-btn" id="btn-sign" data-tip="Signature Studio" aria-label="Sign">
+              <i data-lucide="signature"></i>
+            </button>
+            <button class="rail-btn" id="btn-stamp" data-tip="Rubber Stamp" aria-label="Stamp">
+              <i data-lucide="badge-check"></i>
+            </button>
+            <button class="rail-btn" id="btn-qr" data-tip="QR Code Stamp" aria-label="QR Code">
+              <i data-lucide="qr-code"></i>
+            </button>
+            <button class="rail-btn" id="btn-image" data-tip="Place Image" aria-label="Image">
+              <i data-lucide="image-plus"></i>
+            </button>
+          </div>
+
+          <span class="rail-sep" aria-hidden="true"></span>
+
+          <div class="rail-group">
+            <button class="rail-btn danger" data-tool="redact" data-tip="Permanent Redact (R)" aria-label="Redact">
+              <i data-lucide="shield-alert"></i>
+            </button>
+          </div>
+
+          <div class="rail-spacer"></div>
+
+          <button id="btn-toggle-pages-rail" class="rail-btn" data-tip="Toggle Pages Drawer" aria-label="Toggle Pages Drawer">
+            <i data-lucide="panel-left-close"></i>
+          </button>
+        </nav>
+
+        <!-- LEFT PAGES & LAYERS DRAWER -->
+        <aside id="left-sidebar" class="sidebar">
+          <div class="panel-tabs">
+            <button class="panel-tab active" data-ltab="pages"><i data-lucide="file-text"></i><span>Pages</span></button>
+            <button class="panel-tab" data-ltab="layers"><i data-lucide="layers"></i><span>Layers</span></button>
+            <button id="btn-close-left" class="icon-btn-sm mobile-only" aria-label="Close Sidebar"><i data-lucide="x"></i></button>
+          </div>
+          <div id="sidebar-pages-pane" class="panel-body">
+            <div class="panel-subheader">
+              <span id="sidebar-page-count" class="tabular-nums">0 Pages</span>
+              <button id="btn-sidebar-blank" class="link-accent"><i data-lucide="plus"></i><span>Blank Page</span></button>
+            </div>
+            <div id="pages-list" class="pages-list"></div>
+          </div>
+          <div id="sidebar-layers-pane" class="panel-body hidden">
+            <div class="panel-subheader"><span>Page Elements</span></div>
+            <div id="layers-list" class="layers-list"></div>
+          </div>
+        </aside>
+
+        <!-- CENTER INFINITE CANVAS WORKSPACE -->
+        <section id="canvas-area" class="canvas-area">
+          <!-- FLOATING DOCUMENT & SCAN OPS CAPSULE -->
+          <div id="doc-ops-bar" class="doc-ops-bar" role="toolbar" aria-label="Document &amp; Scan Actions">
+            <div class="ops-group">
+              <button class="ops-pill" id="btn-clean-scan" title="Remove shadows and sharpen scan">
+                <i data-lucide="wand-2"></i><span>Clean Scan</span>
+              </button>
+              <button class="ops-pill lime-accent" id="btn-ocr" title="Run ORBIT Neural OCR on current page">
+                <i data-lucide="scan-text"></i><span>Neural OCR</span>
+              </button>
+              <button class="ops-pill" id="btn-ocr-all" title="OCR all scanned pages">
+                <i data-lucide="scan-line"></i><span>OCR All</span>
+              </button>
+            </div>
+
+            <span class="divider-v" aria-hidden="true"></span>
+
+            <div class="ops-group">
+              <button class="ops-pill" id="btn-watermark" title="Add watermark across pages">
+                <i data-lucide="stamp"></i><span>Watermark</span>
+              </button>
+              <button class="ops-pill" id="btn-page-nums" title="Add page numbers">
+                <i data-lucide="hash"></i><span>Page #</span>
+              </button>
+              <button class="ops-pill" id="btn-header-footer" title="Add header &amp; footer">
+                <i data-lucide="panel-top"></i><span>Header/Footer</span>
+              </button>
+            </div>
+
+            <span class="divider-v" aria-hidden="true"></span>
+
+            <div class="ops-group">
+              <button class="ops-pill" id="btn-split-pdf" title="Extract pages to PDF">
+                <i data-lucide="scissors"></i><span>Split</span>
+              </button>
+              <button class="ops-pill" id="btn-merge-top" title="Append another PDF">
+                <i data-lucide="file-plus-2"></i><span>Merge</span>
+              </button>
+              <button class="ops-pill" id="btn-compress" title="Optimize file size">
+                <i data-lucide="minimize-2"></i><span>Compress</span>
+              </button>
+              <button class="ops-pill" id="btn-rotate-top" title="Rotate page 90°">
+                <i data-lucide="rotate-cw"></i><span>Rotate</span>
+              </button>
+              <button class="ops-pill" id="btn-add-page-top" title="Insert blank page">
+                <i data-lucide="plus"></i><span>Add Page</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Context Banners -->
+          <div id="banner-draw" class="canvas-banner hidden">
+            <div class="banner-left">
+              <span class="banner-label">FREEHAND INK</span>
+              <div class="color-dots" id="ink-color-dots">
+                <button class="color-dot active" data-color="#1558C9" style="background:#1558C9" title="Cobalt Blue"></button>
+                <button class="color-dot" data-color="#0F172A" style="background:#0F172A" title="Ink Black"></button>
+                <button class="color-dot" data-color="#D4FF24" style="background:#D4FF24" title="Acid Lime"></button>
+                <button class="color-dot" data-color="#DC2626" style="background:#DC2626" title="Crimson"></button>
+              </div>
+            </div>
+            <span class="muted-text hide-sm">Drag directly on page to draw</span>
+          </div>
+
+          <div id="banner-ocr" class="canvas-banner cobalt hidden">
+            <div class="banner-left">
+              <i data-lucide="scan-text"></i>
+              <span><strong>Scanned Page Detected:</strong> Run Neural OCR to unlock editable text layers.</span>
+            </div>
+            <div class="banner-actions">
+              <button id="btn-banner-clean" class="btn-secondary sm"><i data-lucide="wand-2"></i><span>Clean Scan</span></button>
+              <button id="btn-banner-ocr" class="btn-lime sm"><i data-lucide="scan-text"></i><span>Run Neural OCR</span></button>
+            </div>
+          </div>
+
+          <div id="banner-blur" class="canvas-banner amber hidden">
+            <div class="banner-left">
+              <i data-lucide="sparkles"></i>
+              <span><strong>Photo / Scan Mode:</strong> Local font, paper grain &amp; ink shade auto-matched.</span>
+            </div>
+            <div class="banner-actions">
+              <button id="btn-enhance-blur" class="btn-ai sm">Enhance Text (ORBIT AI)</button>
+            </div>
+          </div>
+
+          <!-- Interactive Draggable Object Placement Banner -->
+          <div id="banner-place" class="canvas-banner lime-border hidden">
+            <div class="banner-left">
+              <i data-lucide="move"></i>
+              <span><strong>Positioning Mode:</strong> Drag anywhere &amp; resize corner handle, then click Stamp.</span>
+            </div>
+            <div class="banner-actions">
+              <button id="btn-place-cancel" class="btn-secondary sm">Remove</button>
+              <button id="btn-place-commit" class="btn-lime sm"><i data-lucide="check"></i><span>Stamp onto PDF</span></button>
+            </div>
+          </div>
+
+          <!-- PDF Sheet Container -->
+          <div id="pdf-sheet" class="pdf-sheet">
+            <img id="pdf-page-img" alt="PDF Page" draggable="false" />
+            <div id="live-patch-layer" class="live-patch-layer"></div>
+            <div id="live-objects-layer" class="live-objects-layer"></div>
+            <svg id="ink-svg" class="ink-svg"></svg>
+            <div id="text-overlay" class="text-overlay"></div>
+            <div id="object-overlay" class="object-overlay"></div>
+
+            <!-- Selected Text Interactive Transform Box -->
+            <div id="text-transform-box" class="text-transform-box hidden">
+              <div id="tt-hud" class="tt-hud hidden tabular-nums"></div>
+              <div id="tt-live-preview" class="tt-live-preview hidden"></div>
+              <div class="rotate-stem"></div>
+              <div id="tt-rotate-handle" class="rotate-handle" title="Drag to rotate text"><i data-lucide="rotate-cw"></i></div>
+              <div class="corner-handle nw" data-corner="nw" title="Resize text"></div>
+              <div class="corner-handle ne" data-corner="ne" title="Resize text"></div>
+              <div class="corner-handle sw" data-corner="sw" title="Resize text"></div>
+              <div class="corner-handle se" data-corner="se" title="Resize text"></div>
+            </div>
+
+            <!-- Selected Object Interactive Transform Box (Watermark, Stamp, Sign, QR, Image, Shape) -->
+            <div id="obj-transform-box" class="text-transform-box obj-tbox hidden">
+              <div id="ot-hud" class="tt-hud hidden tabular-nums"></div>
+              <div class="rotate-stem"></div>
+              <div id="ot-rotate-handle" class="rotate-handle" title="Drag to rotate object"><i data-lucide="rotate-cw"></i></div>
+              <div class="corner-handle nw" data-corner="nw" title="Resize"></div>
+              <div class="corner-handle ne" data-corner="ne" title="Resize"></div>
+              <div class="corner-handle sw" data-corner="sw" title="Resize"></div>
+              <div class="corner-handle se" data-corner="se" title="Resize"></div>
+            </div>
+
+            <!-- Interactive Draggable / Resizable Object -->
+            <div id="draggable-box" class="draggable-box hidden">
+              <img id="draggable-img" alt="Placed Object" draggable="false" />
+              <div class="drag-action-bar">
+                <span class="drag-pill-label">DRAG</span>
+                <button id="drag-btn-commit" type="button" class="drag-pill-btn primary" title="Stamp onto PDF"><i data-lucide="check"></i><span>Stamp</span></button>
+                <button id="drag-btn-cancel" type="button" class="drag-pill-btn danger" title="Remove"><i data-lucide="trash-2"></i><span>Remove</span></button>
+              </div>
+              <div id="drag-resize-handle" class="drag-resize-handle" title="Drag to resize"></div>
+            </div>
+
+            <!-- Selected Embedded Object Floating Bar -->
+            <div id="obj-floating-bar" class="floating-toolbar hidden">
+              <span id="obj-ft-label" class="obj-ft-badge">Object</span>
+              <span class="divider-v"></span>
+              <button id="obj-btn-delete" class="ft-btn danger-btn"><i data-lucide="trash-2"></i><span>Remove</span></button>
+              <button id="obj-btn-close" class="icon-btn-xs" aria-label="Deselect"><i data-lucide="x"></i></button>
+            </div>
+
+            <!-- Floating Quick Format Bar -->
+            <div id="floating-toolbar" class="floating-toolbar hidden">
+              <button id="ft-edit" class="ft-btn primary"><i data-lucide="edit-3"></i><span>Edit</span></button>
+              <span class="divider-v"></span>
+              <button id="ft-size-dec" class="icon-btn-xs" title="Decrease font size"><i data-lucide="minus"></i></button>
+              <span id="ft-size-val" class="tabular-nums ft-size">12pt</span>
+              <button id="ft-size-inc" class="icon-btn-xs" title="Increase font size"><i data-lucide="plus"></i></button>
+              <button id="ft-bold" class="icon-btn-xs" title="Bold"><i data-lucide="bold"></i></button>
+              <button id="ft-italic" class="icon-btn-xs" title="Italic"><i data-lucide="italic"></i></button>
+              <input id="ft-color" type="color" class="color-input-xs" title="Text Color" />
+              <button id="ft-delete" class="icon-btn-xs danger" title="Erase"><i data-lucide="trash-2"></i></button>
+              <button id="ft-close" class="icon-btn-xs" aria-label="Close toolbar"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+
+          <div id="zoom-toast" class="zoom-toast hidden tabular-nums">100%</div>
+        </section>
+
+        <!-- RIGHT PRECISION INSPECTOR -->
+        <aside id="right-inspector" class="inspector">
+          <div class="inspector-header">
+            <div class="inspector-title">
+              <span>INSPECTOR</span>
+              <span id="inspector-badge" class="inspector-badge">PAGE</span>
+            </div>
+            <button id="btn-close-right" class="icon-btn-sm mobile-only" aria-label="Close Inspector"><i data-lucide="x"></i></button>
+          </div>
+
+          <div class="inspector-body">
+            <!-- When Text Selected -->
+            <div id="insp-text-panel" class="insp-section hidden">
+              <div class="field-group">
+                <div class="field-label-row">
+                  <span class="field-label">TEXT CONTENT</span>
+                  <span id="insp-char-count" class="tabular-nums muted-text">0 chars</span>
+                </div>
+                <textarea id="insp-text-input" rows="3" class="textarea-clean"></textarea>
+                <div class="btn-row">
+                  <button id="btn-apply-text" class="btn-lime flex-1"><i data-lucide="check"></i><span>Apply Changes</span></button>
+                  <button id="btn-erase-text" class="btn-danger-soft" title="Erase Text"><i data-lucide="eraser"></i></button>
+                </div>
+              </div>
+
+              <hr class="sep" />
+
+              <div class="field-group">
+                <span class="field-label">TYPOGRAPHY</span>
+                <label class="sub-label" for="insp-font-family">Font Family</label>
+                <select id="insp-font-family" class="input-clean">
+                  <optgroup label="Classic Document">
+                    <option value="Helvetica">Arial / Helvetica (Clean Sans)</option>
+                    <option value="Times-Roman">Times New Roman (Classic Serif)</option>
+                    <option value="Courier">Courier New (Typewriter Mono)</option>
+                    <option value="Georgia">Georgia (Editorial Serif)</option>
+                    <option value="Calibri">Calibri (Modern Office)</option>
+                    <option value="Verdana">Verdana (Wide Sans)</option>
+                    <option value="Trebuchet MS">Trebuchet MS (Humanist Sans)</option>
+                  </optgroup>
+                  <optgroup label="Editorial &amp; Book">
+                    <option value="Garamond">Garamond (Classic Book)</option>
+                    <option value="Palatino">Palatino (Formal Serif)</option>
+                    <option value="Rockwell">Rockwell (Bold Slab Serif)</option>
+                    <option value="Playfair Display">Playfair Display (Luxury Serif)</option>
+                    <option value="Merriweather">Merriweather (Editorial Serif)</option>
+                  </optgroup>
+                  <optgroup label="ORBIT Studio &amp; Tech">
+                    <option value="Space Grotesk">Space Grotesk (ORBIT Geometric)</option>
+                    <option value="Poppins">Poppins (Modern Rounded)</option>
+                    <option value="Bahnschrift">Bahnschrift (Condensed Tech)</option>
+                    <option value="Consolas">Consolas (Clean Code Mono)</option>
+                    <option value="JetBrains Mono">JetBrains Mono (ORBIT Mono)</option>
+                  </optgroup>
+                  <optgroup label="Display &amp; Impact">
+                    <option value="Impact">Impact (Heavy Headline)</option>
+                    <option value="Copperplate">Copperplate (Engraved Caps)</option>
+                    <option value="Stencil">Stencil (Industrial Stamp)</option>
+                  </optgroup>
+                  <optgroup label="Handwritten &amp; Script">
+                    <option value="Segoe Script">Segoe Script (Natural Pen)</option>
+                    <option value="Ink Free">Ink Free (Marker Handwriting)</option>
+                    <option value="Dancing Script">Dancing Script (Cursive)</option>
+                    <option value="Comic Sans MS">Comic Sans (Casual)</option>
+                  </optgroup>
+                </select>
+                <div id="insp-font-preview" class="font-preview-chip">AaBbCc 123 — Live Font Style</div>
+
+                <div class="grid-2">
+                  <div>
+                    <label class="sub-label" for="insp-font-size">Size (pt)</label>
+                    <input id="insp-font-size" type="number" step="0.5" min="6" max="96" class="input-clean tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="sub-label">Style</label>
+                    <div class="btn-row">
+                      <button id="insp-bold" class="toggle-btn" title="Bold"><i data-lucide="bold"></i></button>
+                      <button id="insp-italic" class="toggle-btn" title="Italic"><i data-lucide="italic"></i></button>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="sub-label">Alignment</label>
+                <div class="segmented-group full" id="insp-align-group">
+                  <button class="seg-btn active" data-align="left"><i data-lucide="align-left"></i></button>
+                  <button class="seg-btn" data-align="center"><i data-lucide="align-center"></i></button>
+                  <button class="seg-btn" data-align="right"><i data-lucide="align-right"></i></button>
+                  <button class="seg-btn" data-align="justify"><i data-lucide="align-justify"></i></button>
+                </div>
+
+                <label class="sub-label">Ink Color</label>
+                <div class="color-row">
+                  <div id="insp-color-presets" class="color-dots">
+                    <button class="color-dot" data-color="#0F172A" style="background:#0F172A" title="Ink Black"></button>
+                    <button class="color-dot" data-color="#1558C9" style="background:#1558C9" title="Cobalt Blue"></button>
+                    <button class="color-dot" data-color="#1E3A8A" style="background:#1E3A8A" title="Navy"></button>
+                    <button class="color-dot" data-color="#DC2626" style="background:#DC2626" title="Crimson"></button>
+                    <button class="color-dot" data-color="#16A34A" style="background:#16A34A" title="Emerald"></button>
+                  </div>
+                  <input id="insp-color-picker" type="color" class="color-input-sm" />
+                </div>
+
+                <div class="field-label-row">
+                  <label class="sub-label" for="insp-blur-range">Photo / Scan Blur Match</label>
+                  <span id="insp-blur-val" class="tabular-nums lime-text">0.4 pt</span>
+                </div>
+                <input id="insp-blur-range" type="range" min="0" max="2" step="0.1" value="0.4" class="range-accent" />
+              </div>
+
+              <hr class="sep" />
+              <div id="insp-coords" class="coords-grid tabular-nums"></div>
+            </div>
+
+            <!-- When Embedded / Local Object Selected -->
+            <div id="insp-object-panel" class="insp-section hidden">
+              <div class="info-card">
+                <div class="info-title"><i data-lucide="layers"></i><span id="insp-obj-name">Embedded Object</span></div>
+                <div id="insp-obj-coords" class="coords-grid tabular-nums"></div>
+              </div>
+
+              <div id="insp-obj-controls" class="field-group hidden">
+                <span class="field-label">TRANSFORM &amp; APPEARANCE</span>
+                <div class="field-label-row">
+                  <label class="sub-label" for="insp-obj-rotate">Rotation</label>
+                  <span id="insp-obj-rotate-val" class="tabular-nums lime-text">0°</span>
+                </div>
+                <input id="insp-obj-rotate" type="range" min="-180" max="180" step="1" value="0" class="range-accent" />
+
+                <div class="field-label-row">
+                  <label class="sub-label" for="insp-obj-opacity">Opacity</label>
+                  <span id="insp-obj-opacity-val" class="tabular-nums lime-text">100%</span>
+                </div>
+                <input id="insp-obj-opacity" type="range" min="0.1" max="1" step="0.05" value="1" class="range-accent" />
+              </div>
+
+              <div id="insp-wm-fields" class="field-group hidden">
+                <span class="field-label">WATERMARK SETTINGS</span>
+                <label class="sub-label" for="insp-wm-text">Watermark Text</label>
+                <input id="insp-wm-text" type="text" class="input-clean" />
+                <div class="grid-2">
+                  <div>
+                    <label class="sub-label" for="insp-wm-size">Size (pt)</label>
+                    <input id="insp-wm-size" type="number" min="12" max="140" step="2" class="input-clean tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="sub-label" for="insp-wm-color">Color</label>
+                    <input id="insp-wm-color" type="color" class="input-clean" style="height:36px;padding:2px" />
+                  </div>
+                </div>
+                <button id="btn-wm-apply-all-pages" class="btn-cobalt-soft full"><i data-lucide="copy"></i><span>Apply to All Pages</span></button>
+              </div>
+
+              <button id="btn-remove-object" class="btn-danger full"><i data-lucide="trash-2"></i><span>Remove Object from PDF</span></button>
+            </div>
+
+            <!-- When Nothing Selected -->
+            <div id="insp-page-panel" class="insp-section">
+              <div class="info-card">
+                <div class="info-title"><i data-lucide="file-text"></i><span id="insp-filename">Document</span></div>
+                <div class="grid-2">
+                  <div class="stat-box"><span class="muted-text">PAGES</span><strong id="insp-page-count" class="tabular-nums">1</strong></div>
+                  <div class="stat-box"><span class="muted-text">SIZE</span><strong id="insp-file-size" class="tabular-nums">0 KB</strong></div>
+                </div>
+              </div>
+
+              <button id="btn-insp-edit-mode" class="btn-lime full"><i data-lucide="type"></i><span>Click Any Text to Edit</span></button>
+
+              <span class="field-label">SMART DOCUMENT TOOLS</span>
+              <div class="grid-2">
+                <button id="btn-insp-ocr" class="btn-cobalt-soft"><i data-lucide="scan-text"></i><span>Neural OCR</span></button>
+                <button id="btn-insp-clean" class="btn-secondary"><i data-lucide="wand-2"></i><span>Clean Scan</span></button>
+                <button id="btn-insp-rotate" class="btn-secondary"><i data-lucide="rotate-cw"></i><span>Rotate 90°</span></button>
+                <button id="btn-insp-dup" class="btn-secondary"><i data-lucide="copy"></i><span>Duplicate</span></button>
+                <button id="btn-insp-compress" class="btn-secondary"><i data-lucide="minimize-2"></i><span>Compress</span></button>
+                <button id="btn-insp-del" class="btn-danger-soft"><i data-lucide="trash-2"></i><span>Delete</span></button>
+              </div>
+
+              <button id="btn-insp-ai" class="btn-ai full"><i data-lucide="sparkles"></i><span>Open ORBIT AI Assistant</span></button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- FLOATING BOTTOM TELEMETRY BAR -->
+      <footer id="statusbar" class="statusbar hidden">
+        <div class="status-left">
+          <span id="active-tool-pill" class="tool-hud-pill">TOOL: SELECT</span>
+          <span class="divider-v hide-sm"></span>
+          <button id="btn-prev-page" class="icon-btn-sm" aria-label="Previous Page"><i data-lucide="chevron-left"></i></button>
+          <span id="status-page-label" class="tabular-nums">Page <strong>1</strong> / 1</span>
+          <button id="btn-next-page" class="icon-btn-sm" aria-label="Next Page"><i data-lucide="chevron-right"></i></button>
+          <span class="divider-v hide-sm"></span>
+          <span id="status-dims" class="tabular-nums muted-text hide-sm">595 × 842 pt</span>
+        </div>
+        <div class="status-right">
+          <button id="btn-zoom-out" class="icon-btn-sm" aria-label="Zoom Out"><i data-lucide="zoom-out"></i></button>
+          <select id="select-zoom" class="select-zoom tabular-nums" aria-label="Zoom Percentage">
+            <option value="50">50%</option>
+            <option value="75">75%</option>
+            <option value="100" selected>100%</option>
+            <option value="125">125%</option>
+            <option value="150">150%</option>
+            <option value="200">200%</option>
+            <option value="300">300%</option>
+          </select>
+          <button id="btn-zoom-in" class="icon-btn-sm" aria-label="Zoom In"><i data-lucide="zoom-in"></i></button>
+          <button id="btn-fit-width" class="btn-ghost sm hide-sm">Fit Width</button>
+          <button id="btn-fit-page" class="btn-ghost sm hide-sm">Fit Page</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- CUSTOM CONFIRM DIALOG MODAL -->
+    <div id="modal-confirm" class="modal-overlay hidden">
+      <div class="modal-card sm">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div id="confirm-icon-box" class="feat-icon cobalt"><i data-lucide="help-circle"></i></div>
+            <div><h3 id="confirm-title">Confirm Action</h3><p id="confirm-subtitle">Please confirm</p></div>
+          </div>
+          <button id="confirm-close-x" class="icon-btn-sm" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-message" class="dialog-msg"></p>
+        </div>
+        <div class="modal-footer">
+          <button id="confirm-cancel" class="btn-secondary">Cancel</button>
+          <button id="confirm-ok" class="btn-lime">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM PROMPT DIALOG MODAL -->
+    <div id="modal-prompt" class="modal-overlay hidden">
+      <div class="modal-card sm">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon cobalt"><i data-lucide="edit-3"></i></div>
+            <div><h3 id="prompt-title">Enter Value</h3><p id="prompt-subtitle"></p></div>
+          </div>
+          <button id="prompt-close-x" class="icon-btn-sm" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <input id="prompt-input" type="text" class="input-clean" />
+        </div>
+        <div class="modal-footer">
+          <button id="prompt-cancel" class="btn-secondary">Cancel</button>
+          <button id="prompt-ok" class="btn-lime">Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYSIS MODAL -->
+    <div id="modal-analysis" class="modal-overlay hidden">
+      <div class="modal-card sm">
+        <div class="modal-head">
+          <div class="feat-icon cobalt"><i data-lucide="cpu"></i></div>
+          <div><h3>Analyzing Locally</h3><p>Inspecting PDF structure without saving on server</p></div>
+        </div>
+        <div id="analysis-steps" class="analysis-steps"></div>
+      </div>
+    </div>
+
+    <!-- SIGNATURE STUDIO MODAL -->
+    <div id="modal-signature" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon cobalt"><i data-lucide="signature"></i></div>
+            <div><h3>Signature Studio</h3><p>Draw, type cursive, or reuse saved signature</p></div>
+          </div>
+          <button class="icon-btn-sm modal-close" data-close="modal-signature" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="segmented-group full" id="sig-mode-tabs">
+            <button class="seg-btn active" data-sigmode="draw">Draw</button>
+            <button class="seg-btn" data-sigmode="type">Type Cursive</button>
+            <button class="seg-btn" data-sigmode="saved">Saved</button>
+          </div>
+
+          <div id="sig-draw-pane">
+            <div class="field-label-row" style="margin-bottom:8px">
+              <div class="color-dots" id="sig-colors">
+                <button class="color-dot active" data-color="#0F172A" style="background:#0F172A" title="Ink Black"></button>
+                <button class="color-dot" data-color="#1558C9" style="background:#1558C9" title="Cobalt Blue"></button>
+                <button class="color-dot" data-color="#1E40AF" style="background:#1E40AF" title="Royal Blue"></button>
+              </div>
+              <button id="btn-sig-clear" class="btn-ghost sm"><i data-lucide="eraser"></i><span>Clear</span></button>
+            </div>
+            <canvas id="sig-canvas" width="520" height="180" class="sig-canvas"></canvas>
+          </div>
+
+          <div id="sig-type-pane" class="hidden">
+            <label class="sub-label" for="sig-type-input">Your Full Name</label>
+            <input id="sig-type-input" type="text" class="input-clean" placeholder="e.g. Kunal Sharma" />
+            <label class="sub-label" for="sig-type-style" style="margin-top:8px">Style</label>
+            <select id="sig-type-style" class="input-clean">
+              <option value="cursive">Cursive Script</option>
+              <option value="classic">Classic Serif Italic</option>
+            </select>
+          </div>
+
+          <div id="sig-saved-pane" class="hidden">
+            <div id="sig-saved-list" class="saved-sig-grid"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary modal-close" data-close="modal-signature">Cancel</button>
+          <button id="btn-sig-save" class="btn-lime"><i data-lucide="move"></i><span>Place &amp; Drag on Page</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAMP STUDIO MODAL -->
+    <div id="modal-stamp" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon cobalt"><i data-lucide="badge-check"></i></div>
+            <div><h3>Rubber Stamp Studio</h3><p>Select a preset or create a custom stamp to drag onto PDF</p></div>
+          </div>
+          <button class="icon-btn-sm modal-close" data-close="modal-stamp" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="grid-3" id="stamp-presets">
+            <button class="stamp-preset lime" data-label="APPROVED" data-color="#16A34A">APPROVED</button>
+            <button class="stamp-preset cobalt" data-label="PAID" data-color="#1558C9">PAID</button>
+            <button class="stamp-preset red" data-label="CONFIDENTIAL" data-color="#DC2626">CONFIDENTIAL</button>
+            <button class="stamp-preset blue" data-label="VERIFIED" data-color="#2563EB">VERIFIED</button>
+            <button class="stamp-preset amber" data-label="DRAFT" data-color="#D97706">DRAFT</button>
+            <button class="stamp-preset slate" data-label="URGENT" data-color="#0F172A">URGENT</button>
+          </div>
+          <hr class="sep" />
+          <div class="grid-2">
+            <div><label class="sub-label" for="stamp-custom-label">Custom Label</label><input id="stamp-custom-label" type="text" class="input-clean" placeholder="e.g. SIGNED" /></div>
+            <div><label class="sub-label" for="stamp-custom-color">Color</label><input id="stamp-custom-color" type="color" value="#1558C9" class="input-clean" style="height:36px;padding:2px" /></div>
+          </div>
+          <button id="btn-stamp-custom" class="btn-lime full"><i data-lucide="move"></i><span>Place Custom Stamp</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR CODE MODAL -->
+    <div id="modal-qr" class="modal-overlay hidden">
+      <div class="modal-card sm">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon cobalt"><i data-lucide="qr-code"></i></div>
+            <div><h3>QR Code Stamp</h3><p>Generate a scannable QR code and drag onto any page</p></div>
+          </div>
+          <button class="icon-btn-sm modal-close" data-close="modal-qr" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <label class="sub-label" for="qr-text">URL, Text, or UPI Link</label>
+          <input id="qr-text" type="text" class="input-clean" placeholder="https://orbitpdf.app or verification ID" />
+          <label class="sub-label" for="qr-color">QR Color</label>
+          <input id="qr-color" type="color" value="#0F172A" class="input-clean" style="height:36px;padding:2px" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary modal-close" data-close="modal-qr">Cancel</button>
+          <button id="btn-qr-generate" class="btn-lime"><i data-lucide="move"></i><span>Generate &amp; Place</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WATERMARK MODAL -->
+    <div id="modal-watermark" class="modal-overlay hidden">
+      <div class="modal-card sm">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon cobalt"><i data-lucide="stamp"></i></div>
+            <div><h3>Interactive Watermark</h3><p>Place, drag, resize &amp; rotate freely on page</p></div>
+          </div>
+          <button class="icon-btn-sm modal-close" data-close="modal-watermark" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <label class="sub-label" for="wm-text">Watermark Text</label>
+          <input id="wm-text" type="text" value="CONFIDENTIAL" class="input-clean" />
+          <div class="grid-2">
+            <div><label class="sub-label" for="wm-color">Color</label><input id="wm-color" type="color" value="#64748B" class="input-clean" style="height:36px;padding:2px" /></div>
+            <div>
+              <div class="field-label-row"><label class="sub-label" for="wm-size">Size (pt)</label><span id="wm-size-val" class="lime-text tabular-nums">48pt</span></div>
+              <input id="wm-size" type="range" min="16" max="110" step="2" value="48" class="range-accent" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="field-label-row"><label class="sub-label" for="wm-opacity">Opacity</label><span id="wm-opacity-val" class="lime-text tabular-nums">25%</span></div>
+              <input id="wm-opacity" type="range" min="0.1" max="0.8" step="0.05" value="0.25" class="range-accent" />
+            </div>
+            <div>
+              <div class="field-label-row"><label class="sub-label" for="wm-angle">Rotation</label><span id="wm-angle-val" class="lime-text tabular-nums">-45°</span></div>
+              <input id="wm-angle" type="range" min="-90" max="90" step="5" value="-45" class="range-accent" />
+            </div>
+          </div>
+          <label class="check-row"><input id="wm-all-pages" type="checkbox" checked /><span>Apply across all pages</span></label>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary modal-close" data-close="modal-watermark">Cancel</button>
+          <button id="btn-wm-apply" class="btn-lime"><i data-lucide="move"></i><span>Add Watermark</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE NUMBERS MODAL -->
+    <div id="modal-page-nums" class="modal-overlay hidden">
+      <div class="modal-card sm">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon cobalt"><i data-lucide="hash"></i></div>
+            <div><h3>Add Page Numbers</h3><p>Stamp numbering on every page</p></div>
+          </div>
+          <button class="icon-btn-sm modal-close" data-close="modal-page-nums" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <label class="sub-label" for="pn-pos">Position</label>
+          <select id="pn-pos" class="input-clean">
+            <option value="bottom-center">Bottom Center</option>
+            <option value="bottom-right">Bottom Right</option>
+            <option value="bottom-left">Bottom Left</option>
+            <option value="top-right">Top Right</option>
+            <option value="top-center">Top Center</option>
+          </select>
+          <label class="sub-label" for="pn-fmt">Format</label>
+          <select id="pn-fmt" class="input-clean">
+            <option value="Page {n} of {total}">Page 1 of N</option>
+            <option value="{n} / {total}">1 / N</option>
+            <option value="Page {n}">Page 1</option>
+            <option value="{n}">1</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary modal-close" data-close="modal-page-nums">Cancel</button>
+          <button id="btn-pn-apply" class="btn-lime"><i data-lucide="check"></i><span>Apply Numbers</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEADER & FOOTER MODAL -->
+    <div id="modal-hf" class="modal-overlay hidden">
+      <div class="modal-card sm">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon cobalt"><i data-lucide="panel-top"></i></div>
+            <div><h3>Header &amp; Footer</h3><p>Add running header/footer across all pages</p></div>
+          </div>
+          <button class="icon-btn-sm modal-close" data-close="modal-hf" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <label class="sub-label" for="hf-header">Header Text (Optional)</label>
+          <input id="hf-header" type="text" class="input-clean" placeholder="e.g. ORBIT Confidential Report" />
+          <label class="sub-label" for="hf-footer">Footer Text (Optional)</label>
+          <input id="hf-footer" type="text" class="input-clean" placeholder="e.g. © 2026 Internal Use Only" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary modal-close" data-close="modal-hf">Cancel</button>
+          <button id="btn-hf-apply" class="btn-lime"><i data-lucide="check"></i><span>Apply to All Pages</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANT MODAL -->
+    <div id="modal-ai" class="modal-overlay hidden">
+      <div class="modal-card lg">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon lime"><i data-lucide="sparkles"></i></div>
+            <div>
+              <h3>ORBIT AI Assistant</h3>
+              <p>Ask questions, summarize, fix scanned text, rewrite, or translate</p>
+            </div>
+          </div>
+          <button class="icon-btn-sm modal-close" data-close="modal-ai" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <!-- Scope & Source Text -->
+          <div class="ai-scope-bar">
+            <div class="ai-scope-left">
+              <span id="ai-scope-badge" class="badge-pill lime">PAGE TEXT</span>
+              <span id="ai-scope-meta" class="muted-text tabular-nums">0 words detected</span>
+            </div>
+            <button id="btn-ai-toggle-input" type="button" class="btn-ghost sm">
+              <i data-lucide="edit-2"></i>
+              <span>View / Edit Input</span>
+            </button>
+          </div>
+
+          <div id="ai-empty-ocr-alert" class="ai-ocr-alert hidden">
+            <span>This page looks scanned and has no extracted text yet.</span>
+            <button id="btn-ai-run-ocr" type="button" class="btn-lime sm"><i data-lucide="scan-text"></i><span>Run Neural OCR</span></button>
+          </div>
+
+          <div id="ai-input-drawer" class="hidden">
+            <label class="sub-label" for="ai-source-input">Text sent to ORBIT AI (you can edit or paste custom text)</label>
+            <textarea id="ai-source-input" rows="3" class="textarea-clean" placeholder="Paste or edit text here..."></textarea>
+          </div>
+
+          <!-- Clear 6-Mode Grid -->
+          <div class="ai-mode-grid" id="ai-tabs">
+            <button class="ai-mode-card active" data-aitab="qa">
+              <div class="ai-mode-title"><i data-lucide="message-circle-question"></i><span>Ask AI</span></div>
+              <span class="ai-mode-desc">Ask anything or extract data</span>
+            </button>
+            <button class="ai-mode-card" data-aitab="summarize">
+              <div class="ai-mode-title"><i data-lucide="list-checks"></i><span>Summarize</span></div>
+              <span class="ai-mode-desc">Key summary &amp; bullets</span>
+            </button>
+            <button class="ai-mode-card" data-aitab="enhance_blur">
+              <div class="ai-mode-title"><i data-lucide="wand-2"></i><span>Fix Scan Text</span></div>
+              <span class="ai-mode-desc">Repair blurry / OCR text</span>
+            </button>
+            <button class="ai-mode-card" data-aitab="rewrite">
+              <div class="ai-mode-title"><i data-lucide="pen-line"></i><span>Rewrite</span></div>
+              <span class="ai-mode-desc">Pro, Concise &amp; Engaging</span>
+            </button>
+            <button class="ai-mode-card" data-aitab="grammar">
+              <div class="ai-mode-title"><i data-lucide="spell-check"></i><span>Grammar</span></div>
+              <span class="ai-mode-desc">Fix typos &amp; punctuation</span>
+            </button>
+            <button class="ai-mode-card" data-aitab="translate">
+              <div class="ai-mode-title"><i data-lucide="languages"></i><span>Translate</span></div>
+              <span class="ai-mode-desc">Translate cleanly</span>
+            </button>
+          </div>
+
+          <div id="ai-lang-row" class="hidden">
+            <label class="sub-label" for="ai-lang">Target Language</label>
+            <select id="ai-lang" class="input-clean">
+              <option value="Hindi">Hindi (हिन्दी)</option>
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+              <option value="German">German</option>
+              <option value="Arabic">Arabic</option>
+            </select>
+          </div>
+
+          <div id="ai-qa-row" class="ai-qa-row">
+            <input id="ai-query" type="text" class="input-clean" placeholder="e.g. What is the total compensation or key dates?" />
+            <div class="ai-chips">
+              <button type="button" class="ai-chip" data-aiprompt="Summarize the key points in simple terms">Key points</button>
+              <button type="button" class="ai-chip" data-aiprompt="Extract all names, dates, amounts, and IDs">Extract dates &amp; amounts</button>
+              <button type="button" class="ai-chip" data-aiprompt="List any risks, obligations, or action items">Action items</button>
+            </div>
+          </div>
+
+          <button id="btn-ai-run" class="btn-lime full"><i data-lucide="sparkles"></i><span id="btn-ai-run-label">Ask ORBIT AI</span></button>
+          <div id="ai-result-box" class="ai-result-box hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT MODAL -->
+    <div id="modal-export" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header-bar">
+          <div class="modal-title-group">
+            <div class="feat-icon lime"><i data-lucide="download"></i></div>
+            <div><h3>Export &amp; Download</h3><p id="export-subtitle">Document.pdf</p></div>
+          </div>
+          <button class="icon-btn-sm modal-close" data-close="modal-export" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <label class="sub-label">Export Format</label>
+          <div class="grid-3" id="export-format-group">
+            <button class="format-card active" data-fmt="pdf"><strong>PDF</strong><span>Editable / Encrypted</span></button>
+            <button class="format-card" data-fmt="png"><strong>PNG ZIP</strong><span>Lossless Pages</span></button>
+            <button class="format-card" data-fmt="jpg"><strong>JPG ZIP</strong><span>Compact Pages</span></button>
+            <button class="format-card" data-fmt="md"><strong>Markdown</strong><span>.md Document</span></button>
+            <button class="format-card" data-fmt="txt"><strong>Plain Text</strong><span>.txt Extract</span></button>
+          </div>
+          <div class="info-card">
+            <label class="check-row"><input id="exp-optimize" type="checkbox" checked /><span>Optimize &amp; Compress</span></label>
+            <label class="check-row"><input id="exp-flatten" type="checkbox" /><span>Flatten Form Fields</span></label>
+            <div>
+              <label class="sub-label" for="exp-password">Password Protection (PDF only)</label>
+              <input id="exp-password" type="password" class="input-clean" placeholder="Leave blank for open PDF" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary modal-close" data-close="modal-export">Cancel</button>
+          <button id="btn-do-export" class="btn-lime"><i data-lucide="download"></i><span>Export &amp; Download</span></button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
