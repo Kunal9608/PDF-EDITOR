@@ -1061,13 +1061,33 @@
     if (state.editingSpanId) {
       const inp = $('inline-edit-input');
       if (inp) {
+        let _committed = false;
+        let _blurArmed = false;
+        setTimeout(() => { _blurArmed = true; }, 260);
         inp.focus();
         inp.select();
+        const stop = (e) => e.stopPropagation();
+        inp.addEventListener('mousedown', stop);
+        inp.addEventListener('touchstart', stop, { passive: true });
+        inp.addEventListener('click', stop);
         inp.onkeydown = (e) => {
-          if (e.key === 'Enter') commitInlineEdit(inp.value);
-          if (e.key === 'Escape') { state.editingSpanId = null; renderCanvas(); }
+          e.stopPropagation();
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            _committed = true;
+            commitInlineEdit(inp.value);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            _committed = true;
+            state.editingSpanId = null;
+            renderCanvas();
+          }
         };
-        inp.onblur = () => commitInlineEdit(inp.value);
+        inp.onblur = () => {
+          if (_committed || !_blurArmed) return;
+          _committed = true;
+          commitInlineEdit(inp.value);
+        };
       }
     }
 
@@ -1987,7 +2007,7 @@
 
     const startTransform = (ev, m) => {
       if (!state.selectedSpan || state.busyLock) return;
-      ev.preventDefault();
+      if (ev.type === 'mousedown') ev.preventDefault();
       ev.stopPropagation();
       mode = m;
       moved = false;
@@ -2013,12 +2033,26 @@
       else if (e.target === rotHandle || e.target.closest('#tt-rotate-handle')) startTransform(e, 'rotate');
       else startTransform(e, 'move');
     });
+    let _lastBoxTap = 0;
+    tbox.addEventListener('touchend', (e) => {
+      if (moved) return;
+      if (e.target.closest('.corner-handle') || e.target.closest('#tt-rotate-handle')) return;
+      const now = Date.now();
+      if (now - _lastBoxTap < 360 && state.selectedSpan) {
+        e.preventDefault();
+        e.stopPropagation();
+        state.editingSpanId = state.selectedSpan.id;
+        renderCanvas();
+      }
+      _lastBoxTap = now;
+    });
+
     tbox.addEventListener('touchstart', (e) => {
       const cornerEl = e.target.closest('.corner-handle');
       if (cornerEl?.dataset?.corner) startTransform(e, cornerEl.dataset.corner);
       else if (e.target === rotHandle || e.target.closest('#tt-rotate-handle')) startTransform(e, 'rotate');
       else startTransform(e, 'move');
-    }, { passive: false });
+    }, { passive: true });
 
     const onMove = (ev) => {
       if (!mode || !state.selectedSpan) return;
@@ -2829,7 +2863,13 @@
     };
 
     // Floating Toolbar
-    $('ft-edit').onclick = () => { if (state.selectedSpan) { state.editingSpanId = state.selectedSpan.id; renderCanvas(); } };
+    $('ft-edit').onclick = (e) => {
+      e.stopPropagation();
+      if (state.selectedSpan) {
+        state.editingSpanId = state.selectedSpan.id;
+        renderCanvas();
+      }
+    };
     $('ft-size-dec').onclick = () => state.selectedSpan && applyTextEdit(state.selectedSpan, state.selectedSpan.text, { font_size: Math.max(6, (state.selectedSpan.font_size || 12) - 1) });
     $('ft-size-inc').onclick = () => state.selectedSpan && applyTextEdit(state.selectedSpan, state.selectedSpan.text, { font_size: (state.selectedSpan.font_size || 12) + 1 });
     $('ft-bold').onclick = () => state.selectedSpan && applyTextEdit(state.selectedSpan, state.selectedSpan.text, { font_weight: state.selectedSpan.font_weight === 'bold' ? 'normal' : 'bold' });
