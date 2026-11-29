@@ -2753,3 +2753,90 @@ button:not(:disabled):active { transform: scale(0.96); }
   position: relative;
   pointer-events: none;
 }
+
+
+/* =========================================================================
+   RESPONSIVE POLISH FOR PHONE, TABLET, LAPTOP & DESKTOP (OFFICE STUDIOS)
+   ========================================================================= */
+.hero-cta-row {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1024px) {
+  .word-outline-pane { width: 180px; }
+  .slides-sorter-pane { width: 160px; }
+  .slides-inspector-pane { width: 225px; }
+}
+
+@media (max-width: 900px) {
+  .word-outline-pane { display: none; }
+
+  /* Slides Studio stacks cleanly on Tablet Portrait & Phone */
+  .slides-body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .slides-sorter-pane {
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .slides-sorter-pane .panel-subheader { display: none; }
+  .slides-sorter-list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .slide-thumb-card { flex-shrink: 0; }
+  .slides-stage-wrap {
+    min-height: 280px;
+    flex: 1 0 auto;
+  }
+  .slides-inspector-pane {
+    width: 100%;
+    max-height: 250px;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 640px) {
+  .office-ribbon { padding: 6px 10px; }
+  .ribbon-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+  .ribbon-tabs::-webkit-scrollbar { display: none; }
+  .rib-tab { flex-shrink: 0; padding: 5px 9px; font-size: 11px; }
+  .rib-export-pills { flex-shrink: 0; }
+  .rib-btn span { font-size: 11px; }
+
+  .word-canvas-scroll {
+    padding: 10px 8px 40px;
+    justify-content: flex-start;
+  }
+  .word-page-sheet {
+    max-width: 100%;
+    min-height: 520px !important;
+  }
+  .word-page-editor {
+    padding: 20px 16px !important;
+    min-height: 500px;
+  }
+
+  .office-statusbar {
+    height: auto;
+    min-height: 34px;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+  .sheet-formula-bar { padding: 5px 8px; gap: 6px; }
+  .sheet-name-box { min-width: 52px; font-size: 11px; }
+  .slides-notes-bar { padding: 6px 10px; }
+}
