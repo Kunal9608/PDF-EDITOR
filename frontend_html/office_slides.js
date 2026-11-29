@@ -556,7 +556,8 @@
         if (el.id === this.selectedElId) {
           const handle = document.createElement('div');
           handle.className = 'slide-resize-handle';
-          handle.onmousedown = (e) => {
+          handle.style.touchAction = 'none';
+          handle.onpointerdown = (e) => {
             e.stopPropagation();
             const sx = e.clientX, sy = e.clientY, sw = el.w, sh = el.h, sc = this.stageScale || 1;
             const onMove = (ev) => {
@@ -566,19 +567,22 @@
               div.style.height = `${el.h}px`;
             };
             const onUp = () => {
-              window.removeEventListener('mousemove', onMove);
-              window.removeEventListener('mouseup', onUp);
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+              window.removeEventListener('pointercancel', onUp);
               this.pushHistory();
               this.renderSorter();
               this.schedulePersist();
             };
-            window.addEventListener('mousemove', onMove);
-            window.addEventListener('mouseup', onUp);
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
           };
           div.appendChild(handle);
         }
 
-        div.onmousedown = (e) => {
+        div.style.touchAction = 'none';
+        div.onpointerdown = (e) => {
           if (e.target.isContentEditable) return;
           e.stopPropagation();
           this.selectedElId = el.id;
@@ -597,14 +601,16 @@
             }
           };
           const onUp = () => {
-            window.removeEventListener('mousemove', onMove);
-            window.removeEventListener('mouseup', onUp);
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
             this.pushHistory();
             this.renderSorter();
             this.schedulePersist();
           };
-          window.addEventListener('mousemove', onMove);
-          window.addEventListener('mouseup', onUp);
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
         };
 
         stage.appendChild(div);

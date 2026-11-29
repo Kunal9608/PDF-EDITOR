@@ -726,6 +726,13 @@
       state.selectedLocalObj = null;
       state.pendingPlace = null;
       state.analysis = analysis;
+      // Auto-fit PDF/Image cleanly on phones & small tablets
+      if (window.innerWidth <= 768 && analysis?.pages?.[0]?.width) {
+        const availW = Math.max(240, window.innerWidth - 28);
+        state.zoom = Math.min(120, Math.max(35, Math.round((availW / analysis.pages[0].width) * 100)));
+      } else {
+        state.zoom = 100;
+      }
       await persistCurrentDoc();
       closeModal();
       updateHistoryButtons();
@@ -772,6 +779,12 @@
       state.pendingPlace = null;
       applyCachedOcrToAnalysis(analysis);
       state.analysis = analysis;
+      if (window.innerWidth <= 768 && analysis?.pages?.[0]?.width) {
+        const availW = Math.max(240, window.innerWidth - 28);
+        state.zoom = Math.min(120, Math.max(35, Math.round((availW / analysis.pages[0].width) * 100)));
+      } else {
+        state.zoom = 100;
+      }
       closeModal();
       updateHistoryButtons();
       updateSyncBadge();
@@ -2167,7 +2180,9 @@
     };
 
     $('btn-choose-pdf').onclick = (e) => { e.stopPropagation(); $('input-pdf-upload').click(); };
-    $('dropzone').onclick = () => $('input-pdf-upload').click();
+    if ($('hero-drop-well')) {
+      $('hero-drop-well').onclick = (e) => { e.stopPropagation(); $('input-pdf-upload').click(); };
+    }
     $('input-pdf-upload').onchange = async (e) => {
       const files = e.target.files;
       if (!files || !files.length) return;

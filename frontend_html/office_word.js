@@ -372,6 +372,18 @@
       const sheet = $('word-page-sheet');
       const ed = $('word-page-editor');
       if (!sheet || !ed) return;
+      const isMobile = window.innerWidth <= 768;
+      if (isMobile) {
+        sheet.style.width = '100%';
+        sheet.style.minHeight = '70vh';
+        sheet.style.transform = 'none';
+        sheet.style.zoom = this.zoom !== 100 ? String(this.zoom / 100) : '1';
+        sheet.classList.toggle('dark-paper', this.paperMode === 'dark');
+        ed.style.padding = '18px 16px';
+        ed.style.columnCount = '1';
+        if ($('w-stat-layout')) $('w-stat-layout').textContent = 'Mobile Fit';
+        return;
+      }
       const dims = {
         A4: [794, 1123],
         Letter: [816, 1056],
@@ -381,6 +393,7 @@
       const h = this.orientation === 'landscape' ? dims[0] : dims[1];
       sheet.style.width = `${w}px`;
       sheet.style.minHeight = `${h}px`;
+      sheet.style.zoom = '1';
       sheet.style.transform = `scale(${this.zoom / 100})`;
       sheet.style.transformOrigin = 'top center';
       sheet.classList.toggle('dark-paper', this.paperMode === 'dark');
@@ -621,6 +634,9 @@
       if ($('w-zoom-out')) $('w-zoom-out').onclick = () => this.setZoom(this.zoom - 10);
       if ($('w-zoom-in')) $('w-zoom-in').onclick = () => this.setZoom(this.zoom + 10);
       if ($('w-zoom-reset')) $('w-zoom-reset').onclick = () => this.setZoom(100);
+      window.addEventListener('resize', () => {
+        if (window.OrbitOfficeRouter?.activeCategory === 'word') this.applyPageLayoutStyles();
+      });
 
       // Exports
       $('word-exp-docx').onclick = () => this.exportAs('docx');

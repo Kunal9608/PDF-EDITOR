@@ -89,8 +89,8 @@
         </div>
       </header>
 
-      <!-- HIDDEN FILE INPUTS -->
-      <input type="file" id="input-pdf-upload" accept=".pdf,.docx,.doc,.rtf,.odt,.xlsx,.xlsm,.xls,.csv,.tsv,.ods,.pptx,.ppt,.odp,.md,.markdown,.txt,.html,.htm,.json,.xml,.yaml,.yml,.py,.js,.ts,.css,.sql,.log,.jpg,.jpeg,.png,.webp,.bmp,image/*,application/pdf" multiple class="hidden" />
+      <!-- HIDDEN FILE INPUTS (no restrictive accept so Android picker shows PDFs, Docs, Sheets, Slides & Images) -->
+      <input type="file" id="input-pdf-upload" multiple class="hidden" />
       <input type="file" id="input-image-upload" accept="image/png,image/jpeg,image/webp" class="hidden" />
       <input type="file" id="input-merge-pdf" accept=".pdf" class="hidden" />
 
@@ -140,7 +140,7 @@
               </div>
             </div>
 
-            <div class="hero-drop-well">
+            <div class="hero-drop-well" id="hero-drop-well" role="button" tabindex="0" aria-label="Tap or drop any file">
               <span class="reticle tl" aria-hidden="true"></span>
               <span class="reticle tr" aria-hidden="true"></span>
               <span class="reticle bl" aria-hidden="true"></span>

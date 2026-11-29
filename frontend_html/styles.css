@@ -2840,3 +2840,445 @@ button:not(:disabled):active { transform: scale(0.96); }
   .sheet-name-box { min-width: 52px; font-size: 11px; }
   .slides-notes-bar { padding: 6px 10px; }
 }
+
+
+/* =========================================================================
+   DEDICATED ANDROID / PHONE SAAS REDESIGN (<= 768px)
+   Leaves Laptop & Desktop (> 768px) 100% untouched.
+   ========================================================================= */
+@media (max-width: 768px) {
+  html, body {
+    overscroll-behavior: none;
+  }
+
+  /* 1. MOBILE TOPBAR: Clean, zero-overflow command bar */
+  .topbar {
+    height: 52px;
+    padding: 0 10px;
+  }
+  .topbar-inner {
+    gap: 6px;
+    padding: 0;
+  }
+  .topbar-left {
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .brand-btn {
+    padding: 4px 6px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .brand-mark { width: 24px; height: 24px; }
+  .brand-wordmark { display: none; }
+  .doc-title-wrap {
+    min-width: 0;
+    flex: 1;
+    gap: 5px;
+  }
+  .breadcrumb-sep { display: none; }
+  .doc-title {
+    max-width: 105px;
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  .save-badge {
+    padding: 4px 6px;
+    min-width: 0;
+  }
+  #save-badge-text { display: none; }
+  .topbar-right {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .topbar-right .segmented-group {
+    padding: 2px;
+  }
+  .topbar-right .icon-btn-sm {
+    width: 32px;
+    height: 32px;
+  }
+  #btn-ai, #btn-export {
+    padding: 7px 10px;
+    min-height: 34px;
+    border-radius: 9px;
+  }
+  .icon-btn.mobile-only {
+    width: 36px;
+    height: 36px;
+    background: var(--bg-surface);
+    border-color: var(--border);
+  }
+
+  /* 2. MOBILE DASHBOARD: Native Android SaaS App Deck */
+  .dashboard-view {
+    padding: 12px 12px 40px;
+  }
+  .dashboard-container {
+    gap: 14px;
+  }
+  .studio-hero {
+    padding: 16px;
+    border-radius: 16px;
+    gap: 14px;
+    grid-template-columns: 1fr;
+  }
+  .hero-copy {
+    gap: 10px;
+    width: 100%;
+  }
+  .hero-eyebrow {
+    font-size: 9.5px;
+    padding: 4px 9px;
+  }
+  .hero-copy h1 {
+    font-size: 24px;
+    line-height: 1.15;
+  }
+  .hero-copy p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .hero-cta-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #btn-choose-pdf {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 46px;
+    font-size: 13.5px;
+    border-radius: 12px;
+  }
+  .hero-cta-row .btn-cobalt-outline.lg,
+  .hero-cta-row .btn-secondary.lg {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    font-size: 12px;
+    border-radius: 10px;
+    justify-content: center;
+  }
+  .engine-badges {
+    gap: 6px;
+  }
+  .badge-pill {
+    font-size: 9.5px;
+    padding: 3px 8px;
+  }
+  .hero-drop-well {
+    min-height: 104px;
+    padding: 14px;
+    border-radius: 12px;
+  }
+  .hero-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 6px;
+  }
+  .drop-well-title { font-size: 12px; }
+  .drop-well-sub { font-size: 11px; }
+
+  .feature-strip {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+  .feature-strip::-webkit-scrollbar { display: none; }
+  .feature-cell {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  /* Mobile Vault */
+  .recent-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .vault-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .vault-search-wrap {
+    width: 100%;
+  }
+  .vault-search-wrap input {
+    height: 40px;
+    font-size: 13px;
+  }
+  #vault-filter-group {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+  #vault-filter-group::-webkit-scrollbar { display: none; }
+  #vault-filter-group .seg-btn {
+    flex: 1 0 auto;
+    padding: 7px 11px;
+    font-size: 11.5px;
+  }
+  .recent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .doc-thumb {
+    height: 106px;
+  }
+  .doc-card {
+    padding: 8px;
+    border-radius: 12px;
+    gap: 7px;
+  }
+  .doc-card-title { font-size: 11.5px; }
+  .doc-sub-meta { font-size: 9.5px; }
+
+  /* 3. MOBILE PDF STUDIO: Bottom Tool Dock + Top Pinned Actions + Full-Width Canvas */
+  .editor-view {
+    flex-direction: column;
+  }
+  .tool-rail {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 50px;
+    width: auto;
+    height: 50px;
+    padding: 0 8px;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background: rgba(7, 9, 15, 0.96);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    z-index: 32;
+    gap: 4px;
+  }
+  .rail-group {
+    flex-direction: row;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .rail-sep {
+    width: 1px;
+    height: 22px;
+    margin: 0 3px;
+  }
+  .rail-spacer { display: none; }
+  .rail-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+  .rail-btn.active::before {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: -5px;
+    width: auto;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+  }
+  .rail-tooltip { display: none !important; }
+
+  .canvas-area {
+    padding: 8px 8px 114px;
+    gap: 10px;
+  }
+  .doc-ops-bar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    max-width: 100%;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: 12px;
+    padding: 6px 8px;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  .doc-ops-bar::-webkit-scrollbar { display: none; }
+  .ops-group { flex-shrink: 0; }
+  .ops-pill {
+    padding: 6px 10px;
+    font-size: 11px;
+    min-height: 32px;
+  }
+
+  .statusbar {
+    left: 8px;
+    right: 8px;
+    bottom: 6px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 12px;
+    justify-content: space-between;
+  }
+  .statusbar .divider-v,
+  #active-tool-pill {
+    display: none;
+  }
+
+  /* Mobile Side Drawers (Pages & Inspector) */
+  .sidebar.open,
+  .inspector.open {
+    width: min(88vw, 330px);
+  }
+
+  /* 4. MOBILE OFFICE STUDIOS: Single-Row Touch Ribbons */
+  .office-ribbon {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .ribbon-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+  .ribbon-tabs::-webkit-scrollbar { display: none; }
+  .rib-tab {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+  .rib-export-pills {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .ribbon-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    gap: 5px;
+  }
+  .ribbon-row::-webkit-scrollbar { display: none; }
+  .ribbon-group { flex-shrink: 0; }
+  .rib-icon, .rib-btn, .rib-color, .rib-select {
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .rib-icon { min-width: 36px; }
+
+  /* Mobile Word Studio */
+  .word-canvas-scroll {
+    padding: 10px 8px 36px;
+    justify-content: flex-start;
+  }
+  .word-page-sheet {
+    width: 100% !important;
+    min-height: 68vh !important;
+    border-radius: 10px;
+  }
+  .word-page-editor {
+    padding: 18px 14px !important;
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 64vh;
+  }
+
+  /* Mobile Sheet Studio */
+  .sheet-formula-bar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .sheet-name-box {
+    min-width: 54px;
+    height: 34px;
+  }
+  .sheet-formula-input {
+    height: 34px;
+    font-size: 13px;
+  }
+  .excel-table th, .excel-table td {
+    height: 34px;
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+
+  /* Mobile Slides Studio */
+  .slides-stage-wrap {
+    min-height: 230px;
+  }
+  .slides-stage-center {
+    padding: 10px 8px;
+  }
+  .slides-inspector-pane {
+    max-height: 240px;
+  }
+  .slides-insp-body .btn-secondary,
+  .slides-insp-body .btn-cobalt-soft,
+  .slides-insp-body .btn-lime,
+  .slides-insp-body .btn-danger-soft {
+    min-height: 38px;
+  }
+
+  /* 5. MOBILE BOTTOM-SHEET MODALS */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal-card,
+  .modal-card.sm,
+  .modal-card.lg {
+    width: 100%;
+    max-width: 100%;
+    max-height: 88vh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    animation: sheet-up 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-footer .btn-lime,
+  .modal-footer .btn-secondary,
+  .modal-footer .btn-danger {
+    min-height: 42px;
+    flex: 1;
+  }
+  .toast-container {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .recent-grid {
+    grid-template-columns: 1fr;
+  }
+  .doc-title {
+    max-width: 82px;
+  }
+}
