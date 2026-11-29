@@ -572,9 +572,14 @@
 
     const q = (state.vaultQuery || '').trim().toLowerCase();
     const filtered = state.recentDocs.filter((d) => {
+      const cat = d.category || 'pdf';
       const matchQuery = !q || (d.filename || '').toLowerCase().includes(q);
       const matchFilter =
         state.vaultFilter === 'all' ||
+        (state.vaultFilter === 'pdf' && cat === 'pdf') ||
+        (state.vaultFilter === 'word' && cat === 'word') ||
+        (state.vaultFilter === 'sheet' && cat === 'sheet') ||
+        (state.vaultFilter === 'slides' && cat === 'slides') ||
         (state.vaultFilter === 'scanned' && d.isScanned) ||
         (state.vaultFilter === 'native' && !d.isScanned);
       return matchQuery && matchFilter;
@@ -582,19 +587,40 @@
 
     const grid = $('recent-grid');
     if (!totalFiles) {
-      grid.innerHTML = `<div class="info-card" style="grid-column:1/-1;text-align:center;padding:34px">Your private local vault is empty. Drop any PDF above or click <strong>Load Sample PDF</strong>.</div>`;
+      grid.innerHTML = `<div class="info-card" style="grid-column:1/-1;text-align:center;padding:34px">Your private local vault is empty. Drop any <strong>PDF, Word, Excel, CSV, PowerPoint</strong> or click <strong>+ Word Doc / + Excel Sheet / + PowerPoint</strong> above.</div>`;
       return;
     }
     if (!filtered.length) {
       grid.innerHTML = `<div class="info-card" style="grid-column:1/-1;text-align:center;padding:28px">No documents match your current search or filter.</div>`;
       return;
     }
+    const catMeta = {
+      pdf: { label: 'PDF', icon: 'file-text', cls: 'cobalt' },
+      word: { label: 'WORD', icon: 'file-type-2', cls: 'cobalt' },
+      sheet: { label: 'SHEET', icon: 'table-2', cls: 'lime' },
+      slides: { label: 'SLIDES', icon: 'presentation', cls: 'amber' },
+      code: { label: 'CODE', icon: 'code-2', cls: 'neutral' },
+    };
     grid.innerHTML = filtered
-      .map(
-        (d) => `
+      .map((d) => {
+        const cat = d.category || 'pdf';
+        const cm = catMeta[cat] || catMeta.pdf;
+        const thumbHtml = d.thumbnailDataUrl
+          ? `<img src="${d.thumbnailDataUrl}" alt="${d.filename}" loading="lazy" />`
+          : `<div class="office-thumb-placeholder ${cat}"><i data-lucide="${cm.icon}"></i><span>${cm.label}</span></div>`;
+        const countLabel =
+          cat === 'sheet'
+            ? `${d.sheetCount || 1} ${(d.sheetCount || 1) === 1 ? 'SHEET' : 'SHEETS'}`
+            : cat === 'slides'
+              ? `${d.slideCount || 1} ${(d.slideCount || 1) === 1 ? 'SLIDE' : 'SLIDES'}`
+              : cat === 'word'
+                ? `${d.wordCount || 0} WORDS`
+                : `${d.pageCount || 1} ${(d.pageCount || 1) === 1 ? 'PAGE' : 'PAGES'}`;
+        return `
       <div class="doc-card" data-open-doc="${d.id}">
         <div class="doc-thumb">
-          <img src="${d.thumbnailDataUrl || ''}" alt="${d.filename}" loading="lazy" />
+          ${thumbHtml}
+          <span class="cat-tag ${cm.cls}">${cm.label}</span>
           ${d.isScanned ? '<span class="scan-tag">SCANNED</span>' : ''}
           <span class="doc-open-chip">OPEN &rarr;</span>
         </div>
@@ -603,11 +629,11 @@
           <button class="icon-btn-xs danger" data-del-doc="${d.id}" title="Delete from Vault"><i data-lucide="trash-2"></i></button>
         </div>
         <div class="doc-sub-meta tabular-nums">
-          <span>${d.pageCount} ${d.pageCount === 1 ? 'PAGE' : 'PAGES'}</span>
-          <span>${formatBytes(d.fileSize)}</span>
+          <span>${countLabel}</span>
+          <span>${formatBytes(d.fileSize || 0)}</span>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join('');
     refreshIcons();
   }
@@ -617,6 +643,7 @@
     state.analysis = null;
     state.selectedSpan = null;
     state.pendingPlace = null;
+    if (window.OrbitOfficeRouter) window.OrbitOfficeRouter.deactivateAll();
     $('dashboard-view').classList.remove('hidden');
     $('editor-view').classList.add('hidden');
     $('tool-ribbon').classList.add('hidden');
@@ -625,11 +652,15 @@
     $('statusbar').classList.add('hidden');
     $('dashboard-actions').classList.remove('hidden');
     $('btn-toggle-left').classList.add('hidden');
+    if ($('brand-mode-tag')) $('brand-mode-tag').textContent = 'OS // STUDIO';
+    if ($('view-mode-group')) $('view-mode-group').classList.remove('hidden');
+    if ($('btn-toggle-right')) $('btn-toggle-right').classList.remove('hidden');
     closeDrawers();
     loadVaultDashboard();
   }
 
   function showEditorView() {
+    if (window.OrbitOfficeRouter) window.OrbitOfficeRouter.deactivateAll();
     $('dashboard-view').classList.add('hidden');
     $('editor-view').classList.remove('hidden');
     $('tool-ribbon').classList.remove('hidden');
@@ -638,6 +669,9 @@
     $('statusbar').classList.remove('hidden');
     $('dashboard-actions').classList.add('hidden');
     $('btn-toggle-left').classList.remove('hidden');
+    if ($('brand-mode-tag')) $('brand-mode-tag').textContent = 'OS // PDF';
+    if ($('view-mode-group')) $('view-mode-group').classList.remove('hidden');
+    if ($('btn-toggle-right')) $('btn-toggle-right').classList.remove('hidden');
   }
 
   const ANALYSIS_LABELS = [
@@ -707,6 +741,9 @@
   async function openVaultDocument(id) {
     const rec = await Vault.getDoc(id);
     if (!rec) return showToast('Document not found in local vault', 'error');
+    if (rec.category && rec.category !== 'pdf' && window.OrbitOfficeRouter) {
+      return window.OrbitOfficeRouter.openFromVault(rec);
+    }
     const closeModal = openAnalysisModal();
     try {
       let analysis = rec.analysis || null;
@@ -2110,18 +2147,23 @@
         return;
       }
       const imgFiles = files.filter(isImageFile);
-      if (!imgFiles.length) {
-        return showToast('Please upload a PDF or image (JPG, JPEG, PNG, WEBP)', 'error');
+      if (imgFiles.length) {
+        await runLockedTask(null, 'Converting...', `Converting ${imgFiles.length} ${imgFiles.length === 1 ? 'image' : 'images'} to PDF...`, async (tid) => {
+          const fd = new FormData();
+          imgFiles.forEach((img) => fd.append('files', img));
+          const res = await fetch('/api/stateless/image-to-pdf', { method: 'POST', body: fd });
+          if (!res.ok) throw new Error(await res.text());
+          const data = await res.json();
+          updateToast(tid, 'Converted to PDF! Run Neural OCR anytime to edit text.', 'success', 3200);
+          await openNewPdfBytes(data.filename, data.pdf_base64, data.analysis);
+        });
+        return;
       }
-      await runLockedTask(null, 'Converting...', `Converting ${imgFiles.length} ${imgFiles.length === 1 ? 'image' : 'images'} to PDF...`, async (tid) => {
-        const fd = new FormData();
-        imgFiles.forEach((img) => fd.append('files', img));
-        const res = await fetch('/api/stateless/image-to-pdf', { method: 'POST', body: fd });
-        if (!res.ok) throw new Error(await res.text());
-        const data = await res.json();
-        updateToast(tid, 'Converted to PDF! Run Neural OCR anytime to edit text.', 'success', 3200);
-        await openNewPdfBytes(data.filename, data.pdf_base64, data.analysis);
-      });
+      if (window.OrbitOfficeRouter) {
+        await window.OrbitOfficeRouter.openUploadedFile(files[0]);
+        return;
+      }
+      showToast('Unsupported file format', 'error');
     };
 
     $('btn-choose-pdf').onclick = (e) => { e.stopPropagation(); $('input-pdf-upload').click(); };
@@ -3603,6 +3645,15 @@
         } else if (anyModalOpen) {
           document.querySelectorAll('.modal-overlay:not(.hidden)').forEach((m) => m.classList.add('hidden'));
         }
+      } else if (mod && state.docId && (e.key === '=' || e.key === '+')) {
+        e.preventDefault();
+        setZoom(state.zoom + 15);
+      } else if (mod && state.docId && (e.key === '-' || e.key === '_')) {
+        e.preventDefault();
+        setZoom(state.zoom - 15);
+      } else if (mod && state.docId && e.key === '0') {
+        e.preventDefault();
+        setZoom(100);
       } else if (mod && e.key.toLowerCase() === 'z' && state.docId && !inInput) {
         e.preventDefault();
         if (e.shiftKey) $('btn-redo').click();
@@ -3650,6 +3701,23 @@
       }
     });
   }
+
+  // Expose shared bridge for Unified Office Studios (Word, Sheet, Slides, Code)
+  window.ORBIT_STUDIO = {
+    Vault,
+    showToast,
+    updateToast,
+    showConfirm,
+    showPrompt,
+    runLockedTask,
+    refreshIcons,
+    showDashboardView,
+    openNewPdfBytes,
+    formatBytes,
+    setSaveStatus,
+    loadVaultDashboard,
+    getActivePdfDocId: () => state.docId,
+  };
 
   // Init
   bindEvents();

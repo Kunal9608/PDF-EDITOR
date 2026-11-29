@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#030407" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231558C9'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='%23D4FF24' stroke-width='2.2'/%3E%3Ccircle cx='17.5' cy='6.5' r='2' fill='%23D4FF24'/%3E%3C/svg%3E" />
-    <title>ORBIT PDF — Cobalt &amp; Lime Studio</title>
+    <title>ORBIT Studio — Universal PDF, Word, Excel &amp; Slides</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -38,7 +38,7 @@
               </span>
               <span class="brand-wordmark">
                 <span class="brand-name">ORBIT</span>
-                <span class="brand-tag">OS // PDF</span>
+                <span class="brand-tag" id="brand-mode-tag">OS // STUDIO</span>
               </span>
             </button>
 
@@ -90,7 +90,7 @@
       </header>
 
       <!-- HIDDEN FILE INPUTS -->
-      <input type="file" id="input-pdf-upload" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,image/*,application/pdf" multiple class="hidden" />
+      <input type="file" id="input-pdf-upload" accept=".pdf,.docx,.doc,.rtf,.odt,.xlsx,.xlsm,.xls,.csv,.tsv,.ods,.pptx,.ppt,.odp,.md,.markdown,.txt,.html,.htm,.json,.xml,.yaml,.yml,.py,.js,.ts,.css,.sql,.log,.jpg,.jpeg,.png,.webp,.bmp,image/*,application/pdf" multiple class="hidden" />
       <input type="file" id="input-image-upload" accept="image/png,image/jpeg,image/webp" class="hidden" />
       <input type="file" id="input-merge-pdf" accept=".pdf" class="hidden" />
 
@@ -102,29 +102,41 @@
             <div class="hero-copy">
               <div class="hero-eyebrow">
                 <span class="dot"></span>
-                <span>01 // BROWSER-NATIVE PDF WORKBENCH</span>
+                <span>01 // UNIVERSAL DOCUMENT &amp; OFFICE WORKBENCH</span>
               </div>
               <h1>
-                Precision PDFs.<br />
-                <span class="hero-gradient">Zero Server Footprint.</span>
+                Every Format. One Studio.<br />
+                <span class="hero-gradient">Microsoft-Grade &amp; Beyond.</span>
               </h1>
               <p>
-                Edit vector typography, blend phone-captured scans with grain &amp; ink matching, stamp signatures, and run Neural OCR — all persisted privately inside your browser.
+                Auto-detect &amp; edit <strong>PDFs</strong>, <strong>Word (.docx)</strong>, <strong>Excel (.xlsx / .csv)</strong>, <strong>PowerPoint (.pptx)</strong>, Markdown, Code &amp; Scans — all in one unified, zero-footprint workspace.
               </p>
               <div class="hero-cta-row">
                 <button id="btn-choose-pdf" type="button" class="btn-lime lg">
                   <i data-lucide="folder-open"></i>
-                  <span>Open PDF / Image</span>
+                  <span>Open Any File</span>
                 </button>
-                <button id="btn-load-sample" type="button" class="btn-cobalt-outline lg">
+                <button id="btn-new-word" type="button" class="btn-cobalt-outline lg">
+                  <i data-lucide="file-text"></i>
+                  <span>+ Word Doc</span>
+                </button>
+                <button id="btn-new-sheet" type="button" class="btn-cobalt-outline lg">
+                  <i data-lucide="table-2"></i>
+                  <span>+ Excel Sheet</span>
+                </button>
+                <button id="btn-new-slides" type="button" class="btn-cobalt-outline lg">
+                  <i data-lucide="presentation"></i>
+                  <span>+ PowerPoint</span>
+                </button>
+                <button id="btn-load-sample" type="button" class="btn-secondary lg">
                   <i data-lucide="sparkles"></i>
-                  <span>Load Sample PDF</span>
+                  <span>Sample PDF</span>
                 </button>
               </div>
               <div class="engine-badges">
-                <span class="badge-pill lime"><span class="dot"></span>IndexedDB Vault</span>
-                <span class="badge-pill cobalt"><span class="dot"></span>Neural OCR v2</span>
-                <span class="badge-pill neutral"><span class="dot"></span>Stateless Engine</span>
+                <span class="badge-pill lime"><span class="dot"></span>Auto-Detect Engine</span>
+                <span class="badge-pill cobalt"><span class="dot"></span>DOCX &bull; XLSX &bull; PPTX &bull; CSV</span>
+                <span class="badge-pill neutral"><span class="dot"></span>PDF &amp; Neural OCR</span>
               </div>
             </div>
 
@@ -137,9 +149,9 @@
               <div class="hero-icon">
                 <i data-lucide="upload-cloud"></i>
               </div>
-              <div class="drop-well-title">DROP PDF OR IMAGE</div>
-              <div class="drop-well-sub">PDFs, JPG, JPEG, PNG, WEBP &amp; phone scans (auto-converts images to PDF)</div>
-              <div class="drop-well-kbd">CLICK OR DRAG &bull; 100% LOCAL</div>
+              <div class="drop-well-title">DROP ANY DOCUMENT</div>
+              <div class="drop-well-sub">PDF, Word (.docx), Excel (.xlsx, .csv), PowerPoint (.pptx), Markdown, JSON/Code &amp; Images</div>
+              <div class="drop-well-kbd">AUTO-DETECTS FORMAT &bull; 100% LOCAL</div>
             </div>
           </section>
 
@@ -187,8 +199,10 @@
                 </div>
                 <div class="segmented-group" id="vault-filter-group" role="group" aria-label="Vault Filter">
                   <button class="seg-btn active" data-vfilter="all">All</button>
-                  <button class="seg-btn" data-vfilter="native">Native</button>
-                  <button class="seg-btn" data-vfilter="scanned">Scanned</button>
+                  <button class="seg-btn" data-vfilter="pdf">PDF</button>
+                  <button class="seg-btn" data-vfilter="word">Word</button>
+                  <button class="seg-btn" data-vfilter="sheet">Excel/CSV</button>
+                  <button class="seg-btn" data-vfilter="slides">PPT</button>
                 </div>
                 <button id="btn-clear-vault" class="btn-danger-soft sm hidden">
                   <i data-lucide="trash-2"></i>
@@ -652,6 +666,18 @@
         </aside>
       </div>
 
+      <!-- VIEW 3: ORBIT WORD STUDIO (.docx / .md / .txt / .html / .rtf) -->
+      <div id="word-studio-view" class="office-studio-view hidden"></div>
+
+      <!-- VIEW 4: ORBIT SHEET STUDIO (.xlsx / .csv / .tsv) -->
+      <div id="sheet-studio-view" class="office-studio-view hidden"></div>
+
+      <!-- VIEW 5: ORBIT SLIDES STUDIO (.pptx) -->
+      <div id="slides-studio-view" class="office-studio-view hidden"></div>
+
+      <!-- VIEW 6: ORBIT CODE / STRUCTURED TEXT STUDIO (.json / .xml / .py / etc.) -->
+      <div id="code-studio-view" class="office-studio-view hidden"></div>
+
       <!-- FLOATING BOTTOM TELEMETRY BAR -->
       <footer id="statusbar" class="statusbar hidden">
         <div class="status-left">
@@ -1057,5 +1083,9 @@
     </div>
 
     <script src="/app.js"></script>
+    <script src="/office_core.js"></script>
+    <script src="/office_word.js"></script>
+    <script src="/office_sheet.js"></script>
+    <script src="/office_slides.js"></script>
   </body>
 </html>

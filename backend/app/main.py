@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from backend.app.core.config import settings
-from backend.app.api import stateless, ai
+from backend.app.api import stateless, ai, office
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -20,8 +20,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Stateless Zero-DB PDF Processing & AI Routers
+
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
+# Stateless Zero-DB PDF Processing, Unified Office & AI Routers
 app.include_router(stateless.router, prefix=settings.API_PREFIX)
+app.include_router(office.router, prefix=settings.API_PREFIX)
 app.include_router(ai.router, prefix=settings.API_PREFIX)
 
 @app.get("/api/health")
